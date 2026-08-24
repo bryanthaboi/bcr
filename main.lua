@@ -22,7 +22,8 @@ return function(mod)
   local Rng = submodule("rng.lua")
   local Plan = submodule("plan.lua")
   local Apply = submodule("apply.lua")
-  if not (Rng and Plan and Apply) then
+  local Starter = submodule("starter.lua")
+  if not (Rng and Plan and Apply and Starter) then
     mod.log:error("bcr could not load its own modules; this playthrough "
       .. "stays vanilla. Reinstall the mod or disable it in the MODS menu")
     return
@@ -34,6 +35,7 @@ return function(mod)
   mod.exports.rng = Rng
   mod.exports.plan = Plan
   mod.exports.apply = Apply
+  mod.exports.starter = Starter
   mod.exports.state = function()
     return { seed = state.seed, label = state.plan and state.plan.label,
              applied = state.applied }
@@ -125,6 +127,20 @@ return function(mod)
     report(plan, reason, minted)
     return true
   end
+
+  -- Branding.  The logo needs no code at all: overrides/title/pokemon_logo.png
+  -- shadows the extracted sheet wherever the engine resolves it.  The ribbon
+  -- cannot go the same way -- the version sheet is drawn as the two fragments
+  -- Red's art is cut into -- so it names versionRibbon, the key that draws a
+  -- continuous strip whole and rolls it in.  The strip is this mod's own art,
+  -- named by its own path; tools/make_ribbon.py renders it from the engine's
+  -- Plain Pixel face.
+  mod.content.field:patch("boot", {
+    title = { versionRibbon = mod.path .. "/assets/title_ribbon.png" },
+  })
+
+  Starter.register(mod, require("src.script.MapScripts"),
+                   function() return state.plan end)
 
   mod.events:on("save.created", function() restore() end)
   mod.events:on("save.loaded", function() randomize("continue") end)

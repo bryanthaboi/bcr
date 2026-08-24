@@ -1,7 +1,7 @@
 {
   "id": "bcr",
   "name": "Bois Club Randomizer",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "entry": "main.lua",
   "category": "GAMEPLAY",
   "priority": 100,
@@ -9,9 +9,12 @@
     "red",
     "blue"
   ],
+  "permissions": [
+    "engine_internals"
+  ],
   "dependencies": [],
   "optional_dependencies": [],
   "conflicts": [],
-  "description": "Seeded Red/Blue randomizer: wild species, ground items, shop stock, wild movesets, the three starters, paired warps and map music.",
+  "description": "Seeded Red/Blue randomizer: wild species, ground items, shop stock, wild movesets, the three starters (announced before you pick), paired warps and map music, under an OMEGA RANDOM EDITION title.",
   "github": "bryanthaboi/bcr"
 }

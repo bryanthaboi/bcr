@@ -8,23 +8,26 @@ return {
       "ground item balls, shuffled among themselves; key items stay put",
       "all 14 mart inventories, same shelf count",
       "the moves a rolled wild Pokemon knows",
-      "the three Oak's Lab starters",
-      "689 door endpoints outside Pallet Town, re-paired two-way",
+      "the three Oak's Lab starters, announced by the ball you are about to open",
+      "683 door endpoints outside the excluded set, re-paired two-way",
       "247 map songs; Pallet Town keeps its theme",
     },
     added = {
       "a per-save seed derived from the player's name and the local start time",
       "a BCR SEED row at the bottom of the OPTIONS menu",
+      "an OMEGA RANDOM EDITION title screen",
     },
     known = {
       "warp pairing is connectivity-checked but not item-logic-checked: a seed can put a Surf or Card Key gate in front of something you need",
       "trainer parties keep vanilla teams, so a randomized early route can outclass or undercut them",
       "fishing pools, static and legendary encounters are deliberately untouched",
       "the Safari Zone, the lifts, the Elite Four rooms and the S.S. Anne dock are excluded from warp randomization",
+      "the Viridian mart and center keep their vanilla doors, so the Oak's Parcel chain and the first heal are always reachable",
     },
   },
   credits = {
     { who = "pret/pokered", for_ = "the map, encounter and mart tables the plan is folded over" },
+    { who = "Douglas Vautour", for_ = "Plain Pixel (CC-BY 4.0), the face the title ribbon is set in" },
   },
   compat = { engine = ">=1.0.0 <2.0.0", modApi = 2 },
 }

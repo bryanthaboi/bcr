@@ -112,6 +112,32 @@ for mapId in pairs(Plan.PALLET_MAPS) do
 end
 T.check(pallet > 0, "the Pallet Town start area really has warps to exclude")
 
+-- the opening quest: Oak's Parcel is only handed over inside VIRIDIAN_MART,
+-- and the center beside it is the first heal, so both doors and every door
+-- leading into them stay vanilla
+for _, mapId in ipairs({ "VIRIDIAN_MART", "VIRIDIAN_POKECENTER" }) do
+  T.check(Plan.EXCLUDED_WARP_MAPS[mapId] ~= nil, mapId .. " is excluded")
+  local warps = Data.maps[mapId] and Data.maps[mapId].warps or {}
+  T.check(#warps > 0, mapId .. " really has warps")
+  for i in ipairs(warps) do
+    T.check(excluded[mapId .. "#" .. i], mapId .. " warp " .. i .. " is excluded")
+    T.check(planA1.warps[mapId] == nil or planA1.warps[mapId][i] == nil,
+            mapId .. " warp " .. i .. " was not rewritten")
+  end
+  local doorsIn = 0
+  for i, warp in ipairs(Data.maps.VIRIDIAN_CITY.warps) do
+    if warp.destMap == mapId then
+      doorsIn = doorsIn + 1
+      T.check(excluded["VIRIDIAN_CITY#" .. i],
+              "the VIRIDIAN_CITY door into " .. mapId .. " is excluded")
+      T.check(planA1.warps.VIRIDIAN_CITY == nil
+              or planA1.warps.VIRIDIAN_CITY[i] == nil,
+              "the VIRIDIAN_CITY door into " .. mapId .. " was not rewritten")
+    end
+  end
+  T.eq(doorsIn, 1, "VIRIDIAN_CITY has exactly one door into " .. mapId)
+end
+
 -- ------- the paired world stays as reachable as the vanilla one
 
 local function reachableMaps(plan)
@@ -250,6 +276,95 @@ for count = 1, 4 do
     T.neq(id, "STRUGGLE", "STRUGGLE stays out of the pool")
   end
 end
+
+-- ------- the ball you pick announces the mon you actually get
+
+local Starter = exports.starter
+T.check(type(Starter) == "table", "the starter presentation is exported")
+require("data.scripts.init")
+require("src.battle.TypeChart").load(Data)
+local MapScripts = require("src.script.MapScripts")
+
+for const, vanilla in pairs(Starter.BALLS) do
+  local base = MapScripts.baseTalk("OAKS_LAB", const)
+  T.check(type(base) == "table" and #base > 0,
+          const .. " has base rows to rewrite")
+  T.check(type(MapScripts.talkScript("OAKS_LAB", const)) == "function",
+          const .. " dispatches through the mod's handler")
+
+  local rolled = planA1.starters[vanilla]
+  T.check(Data.pokemon[rolled] ~= nil, vanilla .. " rolled a real species")
+  local rows = Starter.rewrite(base, Data, rolled)
+  T.eq(#rows, #base, const .. " keeps its row count, so jump targets hold")
+
+  local sawDex, sawAsk, sawReceived, sawGift, sawRival = false, false, false, false, false
+  for i, row in ipairs(rows) do
+    T.eq(row[1], base[i][1], const .. " row " .. i .. " keeps its verb")
+    if row[1] == "push_screen" and row[2] == "DexEntryMenu" then
+      sawDex = true
+      T.eq(row[3].species, rolled, "the Pokedex entry shows the rolled mon")
+      T.eq(row[3].forceOwned, true, "StarterDex's owned-bit bypass is kept")
+    elseif row[1] == "ask" then
+      sawAsk = true
+      T.check(row[2]:find(Starter.name(Data, rolled), 1, true) ~= nil,
+              "the ask names the rolled mon")
+      T.check(row[2]:find(vanilla, 1, true) == nil,
+              "the ask no longer names " .. vanilla)
+    elseif row[1] == "show_text" and row[2] == "_OaksLabReceivedMonText" then
+      sawReceived = true
+      T.eq(row[3].RAM, Starter.name(Data, rolled),
+           "the received line names the rolled mon")
+    elseif row[1] == "show_text" and row[2] == "_OaksLabRivalReceivedMonText" then
+      sawRival = true
+      T.eq(row[3].RAM, base[i][3].RAM,
+           "the rival's line is untouched: his party is still vanilla")
+    elseif row[1] == "give_pokemon" then
+      sawGift = true
+      T.eq(row[2], vanilla,
+           "the gift keeps the vanilla id, so before_give swaps exactly once")
+    end
+  end
+  T.check(sawDex, const .. " shows a Pokedex entry")
+  T.check(sawAsk, const .. " asks")
+  T.check(sawReceived, const .. " prints the received line")
+  T.check(sawGift, const .. " gives a mon")
+  T.check(sawRival, const .. " has the rival's counter-pick line")
+
+  for i, row in ipairs(base) do
+    if row[1] == "ask" then
+      T.eq(row[2], MapScripts.baseTalk("OAKS_LAB", const)[i][2],
+           "the base ask text was copied, never mutated")
+    end
+  end
+end
+
+-- a mon whose type id is not its printed name, and the one word the ask
+-- spells differently from the type itself
+T.check(Starter.askText(Data, "ABRA"):find("psychic POK", 1, true) ~= nil,
+        "PSYCHIC_TYPE prints as PSYCHIC in the ask")
+T.check(Starter.askText(Data, "BULBASAUR"):find("plant POK", 1, true) ~= nil,
+        "GRASS keeps the ask's own word, plant")
+
+-- ------- branding
+
+local boot = Data.field.boot
+T.check(type(boot.title) == "table", "the mod patched field.boot.title")
+T.eq(boot.title.versionRibbon, "mods/bcr/assets/title_ribbon.png",
+     "the ribbon points at the mod's own strip")
+T.eq(boot.startMap, "REDS_HOUSE_2F",
+     "patching boot.title left the rest of boot alone")
+local function ships(path)
+  local fh = io.open(path, "rb")
+  if not fh then return false end
+  fh:close()
+  return true
+end
+T.check(ships("mods/bcr/assets/title_ribbon.png"),
+        "the ribbon strip ships with the mod")
+-- the extracted logo sheet resolves through a mod's overrides/ first
+-- (src/render/Assets.lua), so this one needs no code at all
+T.check(ships("mods/bcr/overrides/title/pokemon_logo.png"),
+        "the logo ships as an override")
 
 -- ------- restoring the snapshot puts the world back
 

@@ -6,6 +6,12 @@ Plan.PALLET_MAPS = {
 }
 
 Plan.EXCLUDED_WARP_MAPS = {
+  -- Oak's Parcel is the Pokedex gate, and the clerk only hands it over on
+  -- entry to this one mart (scripts/ViridianMart.asm); the center beside it
+  -- is the only heal between Pallet Town and Pewter.  Re-paired doors put
+  -- both behind an arbitrary seed, which strands the opening quest.
+  VIRIDIAN_MART = "Oak's Parcel starts the Pokedex chain",
+  VIRIDIAN_POKECENTER = "the first heal, beside the parcel mart",
   CELADON_MART_ELEVATOR = "lift script rewrites the destination",
   ROCKET_HIDEOUT_ELEVATOR = "lift script rewrites the destination",
   SILPH_CO_ELEVATOR = "lift script rewrites the destination",

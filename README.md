@@ -74,6 +74,12 @@ same thing on the same seed.
 the Oak's Lab gift changes; the fossils, the Magikarp salesman, the Route 24
 Nugget bridge trades and every other gift stay vanilla.
 
+You pick with your eyes open: the Pokedex entry Oak shows you, the "So! You
+want the..." question and the "received a..." line all name the species you
+are actually about to be handed, not the one the ball used to hold. The rival
+still takes the vanilla counter-pick and his line still says so, because his
+battle team is a vanilla team.
+
 **Warps.** Every door endpoint outside Pallet Town and the excluded set is
 collected and then **paired**, not permuted. Door A's destination becomes door
 B's position and door B's becomes door A's, so a link always holds in both
@@ -90,6 +96,19 @@ songs the game already uses for maps, plus the bike and surf themes. Battle
 themes, fanfares, the title screen, the intro and the opening rival battle
 theme are not in the pool and never move.
 
+## The title screen
+
+The mod rebrands the boot screen. The logo is
+`overrides/title/pokemon_logo.png`, which shadows the extracted sheet through
+the engine's asset override path without a line of code. The ribbon under it
+reads **OMEGA RANDOM EDITION** -- `assets/title_ribbon.png`, rendered from the
+engine's bundled Plain Pixel face by `tools/make_ribbon.py` and rolled in on
+the same slide the vanilla "Red Version" ribbon uses.
+
+```sh
+python3 tools/make_ribbon.py ../pokemon-gen1-recomp-project   # re-render the strip
+```
+
 ## What it leaves alone
 
 Trainer teams, TM and HM contents, the type chart, evolutions, static and
@@ -98,12 +117,13 @@ warp and its far end.
 
 ## Excluded warps
 
-113 of the 802 warp endpoints stay vanilla. All of them are excluded at both
+119 of the 802 warp endpoints stay vanilla. All of them are excluded at both
 ends: if a door leads into an excluded map, the door itself is excluded too.
 
 | What | Why |
 | --- | --- |
 | Pallet Town, Red's House 1F/2F, Blue's House, Oak's Lab | the start area, excluded by design |
+| Viridian Mart, Viridian Pokemon Center | Oak's Parcel is only handed over inside that mart and it gates the Pokedex; the center beside it is the first heal in the game |
 | Celadon Mart, Rocket Hideout and Silph Co. lifts | the lift scripts rewrite the destination at runtime, and Silph's points at a map that does not exist |
 | Lorelei's, Bruno's, Agatha's, Lance's and the Champion's rooms | the Elite Four is a gauntlet whose door order is the fight order |
 | Hall of Fame | walking in runs the ending |
@@ -144,4 +164,8 @@ same world.
 | `rng.lua` | the Lehmer PRNG, the name+time hash and the seed label |
 | `plan.lua` | pure planner: data plus a seed in, a whole plan out |
 | `apply.lua` | the snapshot/restore pair and the writer that installs a plan |
+| `starter.lua` | the Oak's Lab ball rows, rewritten to name the rolled mon |
+| `overrides/title/` | the title logo, shadowing the extracted sheet |
+| `assets/title_ribbon.png` | the OMEGA RANDOM EDITION ribbon strip |
+| `tools/make_ribbon.py` | renders the ribbon strip from the engine's Plain Pixel face |
 | `tests/bcr_test.lua` | the proof suite |
