@@ -5,9 +5,13 @@
   "entry": "main.lua",
   "category": "GAMEPLAY",
   "priority": 100,
-  "games": ["red", "blue"],
+  "games": [
+    "red",
+    "blue"
+  ],
   "dependencies": [],
   "optional_dependencies": [],
   "conflicts": [],
-  "description": "Seeded Red/Blue randomizer: wild species, ground items, shop stock, wild movesets, the three starters, paired warps and map music."
+  "description": "Seeded Red/Blue randomizer: wild species, ground items, shop stock, wild movesets, the three starters, paired warps and map music.",
+  "github": "bryanthaboi/bcr"
 }
