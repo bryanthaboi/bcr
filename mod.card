@@ -1,0 +1,30 @@
+return {
+  summary = "Seeded Red/Blue randomizer: wilds, items, shops, starters, paired warps, music.",
+  author = "Bois Club",
+  tags = { "randomizer", "hardcore", "ruleset", "data-only" },
+  differences = {
+    changed = {
+      "every wild encounter slot outside its level (levels are untouched)",
+      "ground item balls, shuffled among themselves; key items stay put",
+      "all 14 mart inventories, same shelf count",
+      "the moves a rolled wild Pokemon knows",
+      "the three Oak's Lab starters",
+      "689 door endpoints outside Pallet Town, re-paired two-way",
+      "247 map songs; Pallet Town keeps its theme",
+    },
+    added = {
+      "a per-save seed derived from the player's name and the local start time",
+      "a BCR SEED row at the bottom of the OPTIONS menu",
+    },
+    known = {
+      "warp pairing is connectivity-checked but not item-logic-checked: a seed can put a Surf or Card Key gate in front of something you need",
+      "trainer parties keep vanilla teams, so a randomized early route can outclass or undercut them",
+      "fishing pools, static and legendary encounters are deliberately untouched",
+      "the Safari Zone, the lifts, the Elite Four rooms and the S.S. Anne dock are excluded from warp randomization",
+    },
+  },
+  credits = {
+    { who = "pret/pokered", for_ = "the map, encounter and mart tables the plan is folded over" },
+  },
+  compat = { engine = ">=1.0.0 <2.0.0", modApi = 2 },
+}
